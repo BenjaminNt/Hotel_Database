@@ -1,0 +1,88 @@
+CREATE DATABASE HotelDB;
+USE HotelDB;
+
+CREATE TABLE Country (
+    Country_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Country_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Payment_method (
+    Payment_method_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Method_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100) NOT NULL,
+    Address VARCHAR(255),
+    Country_ID INT,
+    Payment_method_ID INT,
+    FOREIGN KEY (Country_ID) REFERENCES Country(Country_ID),
+    FOREIGN KEY (Payment_method_ID) REFERENCES Payment_method(Payment_method_ID)
+);
+
+CREATE TABLE Room_type (
+    Room_type_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Type_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Floor (
+    Floor_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Floor_number INT NOT NULL
+);
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Room_type_ID INT,
+    Floor_ID INT,
+    FOREIGN KEY (Room_type_ID) REFERENCES Room_type(Room_type_ID),
+    FOREIGN KEY (Floor_ID) REFERENCES Floor(Floor_ID)
+);
+
+CREATE TABLE Date_of_reservation (
+    Reservation_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Reservation_date DATE NOT NULL,
+    Customer_ID INT,
+    Room_ID INT,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID)
+);
+
+CREATE VIEW View_Customer_Info AS
+SELECT 
+    c.Customer_ID,
+    c.Name,
+    c.Address,
+    co.Country_name,
+    p.Method_name AS Payment_method
+FROM Customer c
+LEFT JOIN Country co ON c.Country_ID = co.Country_ID
+LEFT JOIN Payment_method p ON c.Payment_method_ID = p.Payment_method_ID;
+
+CREATE VIEW View_Room_Info AS
+SELECT 
+    r.Room_ID,
+    rt.Type_name AS Room_type,
+    f.Floor_number
+FROM Room r
+LEFT JOIN Room_type rt ON r.Room_type_ID = rt.Room_type_ID
+LEFT JOIN Floor f ON r.Floor_ID = f.Floor_ID;
+
+CREATE VIEW View_Reservation_Details AS
+SELECT 
+    dr.Reservation_ID,
+    dr.Reservation_date,
+    c.Name AS Customer_name,
+    c.Address,
+    co.Country_name,
+    p.Method_name AS Payment_method,
+    r.Room_ID,
+    rt.Type_name AS Room_type,
+    f.Floor_number
+FROM Date_of_reservation dr
+LEFT JOIN Customer c ON dr.Customer_ID = c.Customer_ID
+LEFT JOIN Country co ON c.Country_ID = co.Country_ID
+LEFT JOIN Payment_method p ON c.Payment_method_ID = p.Payment_method_ID
+LEFT JOIN Room r ON dr.Room_ID = r.Room_ID
+LEFT JOIN Room_type rt ON r.Room_type_ID = rt.Room_type_ID
+LEFT JOIN Floor f ON r.Floor_ID = f.Floor_ID;
